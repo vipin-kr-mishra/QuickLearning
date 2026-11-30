@@ -11,858 +11,939 @@ QL.register({
     {
       id: "what-is-csharp",
       q: "What is C# and what are its main features?",
-      tldr: "C# is a modern, object-oriented language from Microsoft. Your code is compiled to IL and runs on .NET, which handles memory for you.",
+      tldr: "C# is an object-oriented programming language made by Microsoft. It runs on .NET, which takes care of memory for you.",
       tags: ["fundamentals"],
       a: [
-        { p: "C# is a **strongly typed** language made by Microsoft. When you build, your code turns into **IL (Intermediate Language)**. When the app runs, .NET (the CLR) converts that IL into machine code. Because .NET runs your code, you get **garbage collection, type safety and exceptions** built in." },
+        { p: "You write C# code, the compiler turns it into **IL** (a middle language), and .NET turns the IL into machine code when the app runs. Because .NET runs your code, it can clean up memory and catch many mistakes for you." },
         { ul: [
-          "**Object-oriented**: classes, inheritance, interfaces, polymorphism, encapsulation.",
-          "**Type-safe**: most mistakes are caught when you build, not when the app runs. `var` still has a fixed type, the compiler just figures it out.",
-          "**Automatic memory cleanup**: the garbage collector frees memory, so you never call `free`.",
-          "**Lots of useful features**: generics, LINQ, `async`/`await`, delegates and events, pattern matching, records, nullable reference types.",
-          "**Cross-platform**: modern .NET runs on Windows, Linux, macOS, mobile and in the browser (WebAssembly).",
-          "**Big standard library** plus NuGet packages for everything else."
+          "**Object-oriented**: you build your app from classes and objects.",
+          "**Type-safe**: every variable has a type, so many mistakes are caught when you build, not when the app runs.",
+          "**Automatic memory cleanup**: the garbage collector frees memory you no longer use.",
+          "**Cross-platform**: runs on Windows, Linux and macOS.",
+          "**Rich features**: LINQ for queries, `async`/`await` for waiting without freezing, generics, and a huge standard library."
         ] },
-        { note: "If they ask \"why C# over Java?\", a simple answer: LINQ, properties, real generics (type info is kept at runtime), `async`/`await` built into the language, and you can create your own value types (structs).", kind: "tip" }
+        { code: `Console.WriteLine("Hello, C#!");   // the smallest C# program (C# 9+)`, lang: "csharp" },
+        { note: "💡 Say it like this: 'C# is a type-safe, object-oriented language from Microsoft. It runs on .NET, which gives me garbage collection, a big library, and cross-platform support.'", kind: "tip" }
       ]
     },
 
     {
       id: "access-modifiers",
       q: "Explain the difference between public, private, protected, and internal access modifiers.",
-      tldr: "They decide who can use a member: public means everyone, private means only this class, protected means this class and its child classes, internal means anything in the same project (assembly).",
+      tldr: "They decide who can use a class member: public means everyone, private means only this class, protected means this class and its child classes, internal means only this project.",
       tags: ["oop", "encapsulation"],
       a: [
         { table: { head: ["Modifier", "Who can use it"], rows: [
-          ["`public`", "Everyone, even other projects."],
-          ["`private`", "Only code inside the same class. This is the default for class members."],
-          ["`protected`", "The same class and any child class, even in another project."],
-          ["`internal`", "Any code in the same project (assembly). This is the default for classes."],
-          ["`protected internal`", "Same project **OR** a child class. Easy way to remember: it is the wider one."],
-          ["`private protected`", "Child class **AND** only inside the same project. It is the narrower one."]
+          ["`public`", "Everyone."],
+          ["`private`", "Only the same class. This is the default for class members."],
+          ["`protected`", "The same class and its child classes."],
+          ["`internal`", "Only code in the same project. This is the default for classes."]
         ] } },
-        { code: `public class Account
+        { code: `public class BankAccount
 {
-    private decimal _balance;            // only this class
-    protected string AccountNumber;      // this class and child classes
-    internal DateTime OpenedOn;          // anywhere in this project
-    public decimal Balance => _balance;  // everyone
+    private decimal balance;          // only BankAccount can touch this
+    protected string owner;           // BankAccount and its child classes
+    internal int branchCode;          // anything in this project
+    public decimal GetBalance()       // everyone
+    {
+        return balance;
+    }
 }`, lang: "csharp" },
-        { note: "A common trick question about defaults: a class member with no modifier is `private`. A class with no modifier is `internal`.", kind: "warn" }
+        { p: "There are also two combined ones you may be asked about: `protected internal` (same project **or** a child class) and `private protected` (a child class **and** in the same project)." },
+        { note: "💡 Say it like this: 'Access modifiers control visibility. Public is open to all, private is only inside the class, protected adds child classes, and internal means anywhere in the same project.'", kind: "tip" }
       ]
     },
 
     {
       id: "namespace",
       q: "What is a namespace in C# and why is it important?",
-      tldr: "A namespace is like a folder for your classes. It groups related types and gives each one a full unique name, so two classes with the same name do not clash.",
+      tldr: "A namespace is like a folder for your classes. It groups related classes and stops two classes with the same name from clashing.",
       tags: ["organisation"],
       a: [
-        { p: "Think of a namespace as a **folder name for code**. In `System.Collections.Generic.List<T>`, the namespace is `System.Collections.Generic` and the class is `List<T>`." },
+        { p: "Two people can both be called \"Ravi\", but \"Ravi from Delhi\" and \"Ravi from Mumbai\" are clearly different. A namespace is the \"from Delhi\" part for a class." },
         { ul: [
-          "**Stops name clashes**: your own `Timer` class and `System.Threading.Timer` can both exist.",
-          "**Keeps big projects organised**: it usually matches your folder structure.",
-          "**`using` at the top of a file** lets you use the short class name instead of the full one.",
-          "It only affects **names**. It has no effect on speed or memory."
+          "It groups related classes, for example `System.IO` has all the file classes.",
+          "Two classes with the same name can live in different namespaces without a clash.",
+          "Write `using` at the top of a file so you can use short class names."
         ] },
-        { code: `namespace Shop.Billing;   // file-scoped namespace (C# 10+)
+        { code: `namespace Shop.Billing
+{
+    public class Invoice { }
+}
 
-using System.Collections.Generic;
-using Timer = System.Threading.Timer;   // alias: pick which Timer you mean
+// In another file
+using Shop.Billing;
 
-public class Invoice { }`, lang: "csharp" },
-        { note: "A namespace is not the same as an assembly (a .dll). One .dll can have many namespaces, and one namespace can be spread across many .dll files.", kind: "tip" }
+var invoice = new Invoice();   // short name works because of "using"`, lang: "csharp" },
+        { note: "💡 Say it like this: 'A namespace groups related classes, like a folder. It keeps big projects organised and avoids name clashes.'", kind: "tip" }
       ]
     },
 
     {
       id: "class-vs-object",
       q: "What is the difference between a class and an object in C#?",
-      tldr: "A class is the blueprint. An object is a real thing built from that blueprint, living in memory.",
+      tldr: "A class is the blueprint. An object is a real thing built from that blueprint.",
       tags: ["oop"],
       a: [
-        { p: "Simple example: a **house plan** is the class, and each **house built from it** is an object. One plan, many houses, and each house has its own furniture." },
+        { p: "A **house plan** is the class. Each **house built from that plan** is an object. One plan, many houses, and each house has its own paint colour." },
         { ul: [
-          "A **class** describes the data (fields, properties) and the actions (methods). You write it once.",
-          "An **object** is created with `new` when the app runs. It gets its own copy of the data, stored on the heap.",
-          "You can make many objects from one class. Each has its own values, but they all share the same method code.",
-          "`static` members belong to the class itself, not to any object, so all objects share them."
+          "A **class** describes what data and actions something has. You write it once.",
+          "An **object** is created with `new`. Each object has its own copy of the data.",
+          "You can create as many objects from one class as you like."
         ] },
-        { code: `public class Car          // the class: the blueprint
+        { code: `public class Car                // class = blueprint
 {
-    public string Model { get; set; }
+    public string Color;
 }
 
-var a = new Car { Model = "Civic" };   // object 1
-var b = new Car { Model = "Swift" };   // object 2, its own separate data`, lang: "csharp" }
+Car car1 = new Car();           // object 1
+car1.Color = "Red";
+
+Car car2 = new Car();           // object 2
+car2.Color = "Blue";
+
+Console.WriteLine(car1.Color);  // Red  (each object has its own data)`, lang: "csharp" },
+        { note: "💡 Say it like this: 'A class is a blueprint, an object is an instance of it. I write the class once and create many objects from it with new.'", kind: "tip" }
       ]
     },
 
     {
       id: "inheritance",
       q: "Explain the concept of inheritance in C#.",
-      tldr: "Inheritance lets a child class reuse and extend a parent class. It means \"is-a\": a Dog is an Animal. C# allows only one parent class, but many interfaces.",
+      tldr: "Inheritance lets a child class reuse the code of a parent class and add its own. It is an \"is-a\" relationship: a Dog is an Animal.",
       tags: ["oop"],
       a: [
         { ul: [
-          "The child class gets the parent's members (the ones it can see) and can add its own.",
-          "C# allows **only one parent class**, which avoids the \"diamond problem\". But a class can implement **many interfaces**.",
-          "Mark a method `virtual` in the parent and `override` it in the child to change its behaviour.",
-          "`base` lets the child call the parent's version. `sealed` stops anyone from inheriting further.",
-          "Constructors are **not** inherited. The child's constructor always calls a parent constructor first (the parameterless one if you do not say which)."
+          "The child class gets the parent's members for free and can add more.",
+          "A class can have **only one parent class**, but it can implement **many interfaces**.",
+          "Mark a parent method `virtual` so a child can change it with `override`.",
+          "Use `base` to call the parent's version."
         ] },
         { code: `public class Animal
 {
-    public virtual string Speak() => "...";
+    public void Eat() => Console.WriteLine("Eating");
+    public virtual void Speak() => Console.WriteLine("...");
 }
 
-public class Dog : Animal
+public class Dog : Animal          // Dog inherits from Animal
 {
-    public override string Speak() => "Woof";
+    public override void Speak() => Console.WriteLine("Woof");
 }
 
-Animal a = new Dog();
-a.Speak();   // "Woof": the real object (Dog) decides, at runtime`, lang: "csharp" },
-        { note: "A common follow-up is \"inheritance vs composition\". Safe answer: prefer composition (a class *has* another object), because inheritance ties you tightly to the parent class and is hard to change later.", kind: "tip" }
+var dog = new Dog();
+dog.Eat();     // Eating  (came from Animal)
+dog.Speak();   // Woof    (Dog's own version)`, lang: "csharp" },
+        { note: "💡 Say it like this: 'Inheritance lets a child class reuse a parent class's code. C# allows one parent class but many interfaces, and virtual plus override let the child change behaviour.'", kind: "tip" }
       ]
     },
 
     {
       id: "interface-vs-abstract-class",
       q: "What is an interface and how is it different from an abstract class?",
-      tldr: "An interface is a contract: it says what a class can do, and a class can implement many of them. An abstract class is a half-built parent class with shared code, and you can inherit only one.",
+      tldr: "An interface is a contract that says what a class can do, and a class can have many. An abstract class is a half-built parent class with shared code, and a class can inherit only one.",
       tags: ["oop", "design"],
       a: [
-        { p: "Easy way to remember: an interface says **\"can do\"** (`IPrintable`, `IComparable`). An abstract class says **\"is a\"** (`Employee` is the base for `Manager` and `Developer`)." },
+        { p: "Easy way to remember: an interface says **\"can do\"** (a Bird *can fly*, a Plane *can fly*). An abstract class says **\"is a\"** (a Manager *is an* Employee)." },
         { table: { head: ["", "Interface", "Abstract class"], rows: [
-          ["How many per class", "As many as you want", "Only one"],
-          ["Fields / data", "No instance fields", "Can have fields and data"],
-          ["Members", "Public by default. Can have default code since C# 8", "Any access level, abstract and normal members"],
-          ["Used for", "A capability many unrelated classes can share", "A shared base with shared code for related classes"],
-          ["Constructors", "Not allowed", "Allowed (child classes call them)"]
+          ["How many can a class use", "Many", "Only one"],
+          ["Can hold fields (data)", "No", "Yes"],
+          ["Can have constructors", "No", "Yes"],
+          ["Can have method code", "Only default methods (C# 8+)", "Yes"],
+          ["Use it for", "A shared ability across unrelated classes", "Shared code for closely related classes"]
         ] } },
-        { code: `public interface IPayable
+        { code: `public interface IFlyable
 {
-    decimal CalculatePay();
-    string Describe() => "Payable";   // default code, C# 8+
+    void Fly();                         // no code, just the promise
 }
 
 public abstract class Employee
 {
-    protected Employee(string name) => Name = name;   // shared setup
-    public string Name { get; }
-    public abstract decimal CalculatePay();           // child MUST write this
-    public void Print() => Console.WriteLine(Name);   // shared code
+    public string Name { get; set; }    // shared data
+    public void Greet() => Console.WriteLine("Hi " + Name);   // shared code
+    public abstract decimal GetSalary();                      // child must write this
+}
+
+public class Manager : Employee
+{
+    public override decimal GetSalary() => 90000;
 }`, lang: "csharp" },
-        { p: "Rule of thumb: use an **interface** when unrelated classes need the same ability. Use an **abstract class** when related classes need to share real code and data." }
+        { note: "💡 Say it like this: 'An interface is a contract with no state, and a class can implement many. An abstract class can hold shared code and fields, but a class can inherit only one.'", kind: "tip" }
       ]
     },
 
     {
       id: "value-vs-reference-types",
       q: "What are value types and reference types in C#?",
-      tldr: "A value type holds the data itself, so copying it makes a separate copy. A reference type holds an address pointing to the object, so copying it just copies the address and both point to the same object.",
+      tldr: "A value type holds the data itself, so copying it makes a separate copy. A reference type holds an address, so copying it means both variables point to the same object.",
       tags: ["memory", "fundamentals"],
       seeAlso: ["csharp-advanced/memory-management"],
       a: [
-        { p: "Simple way to picture it: a value type is like **giving someone a photocopy** of a paper. A reference type is like **giving someone your house address**. If they change the photocopy, your paper is fine. If they go to your house and paint the wall, your house changes." },
+        { p: "A value type is like **giving someone a photocopy**: if they scribble on it, your paper is fine. A reference type is like **giving someone your house address**: if they paint the wall, your house changes." },
         { ul: [
-          "**Value types**: `int`, `double`, `bool`, `char`, `decimal`, every `struct` and `enum`.",
-          "**Reference types**: `class`, `interface`, `delegate`, `string`, arrays. The object lives on the heap and the garbage collector cleans it up.",
-          "Copying a value type copies the **data**. Copying a reference type copies the **reference**, so both variables see the same object.",
-          "Default value: value types get `0` / `false`, reference types get `null`.",
-          "**Boxing** means wrapping a value type inside an object on the heap. **Unboxing** takes it back out. Both cost extra work."
+          "**Value types**: `int`, `double`, `bool`, `char`, `decimal`, `struct`, `enum`.",
+          "**Reference types**: `class`, `string`, arrays, interfaces, delegates.",
+          "Value types default to `0` or `false`. Reference types default to `null`."
         ] },
-        { code: `struct Point { public int X; }
-class Box   { public int X; }
+        { code: `int a = 10;
+int b = a;          // copy of the value
+b = 20;
+Console.WriteLine(a);   // 10  (a did not change)
 
-var p1 = new Point { X = 1 };
-var p2 = p1;  p2.X = 99;    // p1.X is still 1 (it was copied)
+class Box { public int Size; }
 
-var b1 = new Box { X = 1 };
-var b2 = b1;  b2.X = 99;    // b1.X is now 99 (same object)
-
-object boxed = 42;          // boxing: the int is put into a heap object
-int back = (int)boxed;      // unboxing: take it back out`, lang: "csharp" },
-        { note: "\"Value types live on the stack\" is not fully true. If a struct is a field inside a class, it lives on the heap together with that class. The correct way to say it: value types are stored **right where they are declared**.", kind: "warn" }
+Box x = new Box { Size = 10 };
+Box y = x;          // copy of the address, same object
+y.Size = 20;
+Console.WriteLine(x.Size);   // 20  (x changed too)`, lang: "csharp" },
+        { note: "💡 Say it like this: 'Value types store the actual value, so a copy is independent. Reference types store a reference, so two variables can point to the same object.'", kind: "tip" }
       ]
     },
 
     {
       id: "using-statement",
       q: "What is the purpose of the using statement in C#?",
-      tldr: "`using` does two jobs. At the top of a file it imports a namespace. Around an object it makes sure Dispose() is called at the end, even if an error happens.",
+      tldr: "`using` has two jobs. At the top of a file it imports a namespace. Around an object it automatically calls Dispose() when you are done, even if an error happens.",
       tags: ["resources", "idisposable"],
       seeAlso: ["csharp-intermediate/using-idisposable"],
       a: [
         { ul: [
-          "**Directive**: `using System.Text;` at the top of a file, so you can write `StringBuilder` instead of `System.Text.StringBuilder`.",
-          "**Statement**: wraps an object that needs cleanup (a file, a DB connection) and calls `Dispose()` when the block ends, even if an exception is thrown.",
-          "**Declaration** (C# 8+): `using var x = ...;` cleans up at the end of the method. Less nesting.",
-          "**Alias**: `using Json = System.Text.Json.JsonSerializer;` gives a short name."
+          "**Using directive**: `using System.IO;` at the top of a file lets you write short class names.",
+          "**Using statement**: wraps something that must be closed, like a file or a database connection, and closes it automatically at the end.",
+          "It closes the object **even if an exception is thrown** inside the block."
         ] },
-        { code: `using (var conn = new SqlConnection(cs))
-{
-    conn.Open();
-    // ... work ...
-}   // conn.Dispose() runs here, even if something above throws
+        { code: `using System.IO;                          // 1. directive
 
-using var file = File.OpenRead(path);   // closed at the end of the method`, lang: "csharp" },
-        { note: "Great line for an interview: \"the compiler turns it into a `try` / `finally` that calls `Dispose()` in the `finally`\". That usually answers the follow-up too.", kind: "tip" }
+using (var writer = new StreamWriter("log.txt"))   // 2. statement
+{
+    writer.WriteLine("Hello");
+}   // writer is closed here automatically
+
+// Shorter form (C# 8+): closed at the end of the method
+using var reader = new StreamReader("log.txt");`, lang: "csharp" },
+        { note: "💡 Say it like this: 'The using statement makes sure Dispose() is called at the end of the block, even on an error. The compiler turns it into a try/finally for me.'", kind: "tip" }
       ]
     },
 
     {
       id: "arrays",
       q: "How do you declare and initialize an array in C#?",
-      tldr: "An array is a fixed-size list of items of one type. You declare it with `type[]`, create it with `new`, count from index 0 and get the size with `Length`.",
+      tldr: "An array is a fixed-size list of items of the same type. You write `type[]`, the first item is at index 0, and `Length` gives the size.",
       tags: ["collections"],
       a: [
-        { code: `int[] a = new int[5];                 // 5 items, all 0
-int[] b = new int[] { 1, 2, 3 };
-int[] c = { 1, 2, 3 };                // shorter way
-int[] d = [1, 2, 3];                  // collection expression, C# 12+
+        { code: `int[] numbers = new int[3];          // 3 items, all 0
+numbers[0] = 10;
 
-int[,]  grid   = new int[3, 4];       // 2D grid (like a table)
-int[][] jagged = new int[3][];        // jagged: an array of arrays
-jagged[0] = new int[5];
+int[] marks = { 90, 75, 60 };        // create and fill in one line
+string[] names = { "Ann", "Bob" };
 
-int len = c.Length;                   // 3
-Array.Sort(c);
-int idx = Array.IndexOf(c, 2);`, lang: "csharp" },
+Console.WriteLine(marks[0]);         // 90
+Console.WriteLine(marks.Length);     // 3
+
+foreach (int m in marks)
+    Console.WriteLine(m);`, lang: "csharp" },
         { ul: [
-          "Arrays are **reference types**, even an array of `int`.",
-          "The size is **fixed** once created. Use `List<T>` if you need it to grow.",
-          "Index starts at 0. Using an index outside the range throws `IndexOutOfRangeException`.",
-          "`int[,]` is one grid where every row has the same length. `int[][]` is an array of separate arrays, so each row can have a different length."
-        ] }
+          "The size is **fixed** once created. Use `List<T>` if you need to add or remove items.",
+          "Indexes start at **0**. Using a wrong index throws `IndexOutOfRangeException`.",
+          "There are also 2D arrays, like a table: `int[,] grid = new int[3, 4];`."
+        ] },
+        { note: "💡 Say it like this: 'An array holds a fixed number of items of one type, accessed by a zero-based index. If I need it to grow, I use List<T> instead.'", kind: "tip" }
       ]
     },
 
     {
       id: "method-overloading",
       q: "Explain the concept of method overloading.",
-      tldr: "Overloading means many methods with the same name in one class, but with different parameters. The compiler picks the right one based on what you pass in.",
+      tldr: "Overloading means having many methods with the same name but different parameters. C# picks the right one based on what you pass in.",
       tags: ["oop", "polymorphism"],
       a: [
         { ul: [
-          "The parameters must be different in **number, type or order**.",
-          "**Only changing the return type is not allowed.** It will not compile.",
-          "It is **compile-time polymorphism**: the compiler decides which method to call.",
-          "`ref`, `out` and `in` count as a difference. Default values and `params` do not make a new overload."
+          "The parameters must differ in **number**, **type** or **order**.",
+          "Changing **only the return type is not allowed**.",
+          "The compiler chooses the method when you build, so it is called **compile-time polymorphism**."
         ] },
-        { code: `public class Calc
+        { code: `public class Calculator
 {
     public int Add(int a, int b) => a + b;
-    public double Add(double a, double b) => a + b;    // different types
-    public int Add(int a, int b, int c) => a + b + c;  // different count
-    // public double Add(int a, int b)  <-- error: only return type is different
-}`, lang: "csharp" },
-        { note: "Often asked together: **overloading** = same name, different parameters, decided at compile time. **Overriding** = same signature, `virtual`/`override`, decided at runtime.", kind: "tip" }
+    public int Add(int a, int b, int c) => a + b + c;      // different count
+    public double Add(double a, double b) => a + b;        // different type
+}
+
+var calc = new Calculator();
+calc.Add(1, 2);        // 3    -> first method
+calc.Add(1, 2, 3);     // 6    -> second method
+calc.Add(1.5, 2.5);    // 4.0  -> third method`, lang: "csharp" },
+        { note: "💡 Say it like this: 'Overloading is the same method name with different parameters, chosen at compile time. Overriding is a child class replacing a parent's virtual method, chosen at runtime.'", kind: "tip" }
       ]
     },
 
     {
       id: "constructor",
       q: "What is a constructor and how is it used in C#?",
-      tldr: "A constructor is a special method with the same name as the class and no return type. It runs when you create an object, to set it up with valid starting values.",
+      tldr: "A constructor is a special method that runs when you create an object with `new`. It has the same name as the class, no return type, and sets the starting values.",
       tags: ["oop"],
       a: [
         { ul: [
-          "**Instance constructor**: runs every time you call `new`. If you write none, C# gives you an empty one.",
-          "**Static constructor**: no parameters, no access modifier, runs only once before the class is first used.",
-          "**Constructor chaining**: `: this(...)` calls another constructor in the same class. `: base(...)` calls the parent class constructor.",
-          "**Private constructor**: stops others from using `new` (used in singletons and helper classes).",
-          "**Primary constructor** (C# 12): put the parameters right on the class line."
+          "Same name as the class, and **no return type** (not even `void`).",
+          "If you write no constructor, C# gives you an empty one for free.",
+          "You can have **many constructors** with different parameters (overloading).",
+          "A **static constructor** runs only once, before the class is first used."
         ] },
-        { code: `public class Order
+        { code: `public class Student
 {
-    public Order() : this(0) { }              // calls the one below
+    public string Name;
+    public int Age;
 
-    public Order(decimal total)
+    public Student()                       // no parameters
     {
-        Total = total;
-        CreatedOn = DateTime.UtcNow;
+        Name = "Unknown";
     }
 
-    static Order() { /* runs once, before first use */ }
+    public Student(string name, int age)   // with parameters
+    {
+        Name = name;
+        Age = age;
+    }
+}
 
-    public decimal Total { get; }
-    public DateTime CreatedOn { get; }
-}`, lang: "csharp" },
-        { note: "Once you write any constructor yourself, the free empty one is gone. That is a very common reason for the error \"There is no argument given that corresponds to...\".", kind: "warn" }
+var s1 = new Student();             // Name = "Unknown"
+var s2 = new Student("Asha", 21);   // Name = "Asha", Age = 21`, lang: "csharp" },
+        { note: "Once you write any constructor yourself, the free empty one is gone. So `new Student()` only works if you also wrote an empty constructor.", kind: "warn" },
+        { note: "💡 Say it like this: 'A constructor sets up a new object. It has the class name, no return type, and can be overloaded. A static constructor runs once per class.'", kind: "tip" }
       ]
     },
 
     {
       id: "equality-operators",
       q: "What is the difference between == and Equals() in C#?",
-      tldr: "`==` is an operator the compiler picks based on the variable's declared type. `Equals()` is a virtual method, so it uses the object's real type at runtime. Collections like Dictionary use Equals().",
+      tldr: "For numbers and strings, both compare the values. For normal objects, both check \"is it the same object?\" unless the class changes that. The difference shows up when the variable type is `object`.",
       tags: ["equality"],
       a: [
         { ul: [
-          "For **value types** (`int`, structs), both compare the values.",
-          "For **reference types**, both check \"is this the same object?\" by default, unless the class changes that.",
-          "`string` changes both, so `==` and `Equals()` compare the **text**, not the object.",
-          "`==` looks at the **declared type** of the variable. If the variable is `object`, it does a reference check even for strings. `Equals()` always uses the **real type**.",
-          "`object.ReferenceEquals(a, b)` always checks \"same object?\", no matter what."
+          "**Value types** (`int`, `double`): both compare the values.",
+          "**Strings**: both compare the text.",
+          "**Classes**: both check if the two variables point to the **same object**, unless the class overrides them.",
+          "`==` is decided by the variable's **declared type**. `Equals()` uses the **real type** of the object at runtime."
         ] },
-        { code: `string a = "hello";
-string b = "hel" + "lo";
-object oa = a, ob = b;
+        { code: `int x = 5, y = 5;
+Console.WriteLine(x == y);           // True
+Console.WriteLine(x.Equals(y));      // True
 
-a  == b;              // true:  string == compares text
-a.Equals(b);          // true
-oa == ob;             // compares references (may be false)
-oa.Equals(ob);        // true:  virtual, so it calls string.Equals`, lang: "csharp" },
-        { note: "If you override `Equals()`, always override `GetHashCode()` too. Otherwise your class will act strangely inside `Dictionary` and `HashSet`.", kind: "warn" }
+string s1 = "hi";
+string s2 = new string(new[] { 'h', 'i' });   // a different object, same text
+Console.WriteLine(s1 == s2);         // True  (compares text)
+
+object o1 = s1, o2 = s2;
+Console.WriteLine(o1 == o2);         // False (object == checks same object)
+Console.WriteLine(o1.Equals(o2));    // True  (uses string's Equals)`, lang: "csharp" },
+        { note: "If you override `Equals()` in your class, also override `GetHashCode()`. Otherwise `Dictionary` and `HashSet` will not find your objects correctly.", kind: "warn" },
+        { note: "💡 Say it like this: '== is an operator picked by the declared type, Equals() is a virtual method that uses the real type. For strings both compare text; for plain objects both check if it is the same object.'", kind: "tip" }
       ]
     },
 
     {
       id: "static-keyword",
       q: "Explain the purpose of the static keyword.",
-      tldr: "`static` means the member belongs to the class itself, not to an object. There is only one copy, shared by everyone, and you use it through the class name.",
+      tldr: "`static` means the member belongs to the class itself, not to any object. There is only one copy, and you use it with the class name.",
       tags: ["fundamentals"],
       a: [
         { ul: [
-          "**Static field**: one copy shared by all objects.",
-          "**Static method**: called on the class (`Math.Max(1, 2)`). It cannot use `this` or instance members.",
-          "**Static class**: you cannot create or inherit it, and it holds only static members (like `Math`, `Console`).",
-          "**Static constructor**: runs once, automatically, before the class is first used.",
-          "**Static lambda / local function** (C# 8/9): cannot use outside variables, so you avoid accidental captures."
+          "**Static field**: one shared copy for all objects.",
+          "**Static method**: called on the class, like `Math.Max(3, 7)`. No object needed.",
+          "**Static class**: cannot be created with `new` and holds only static members, like `Math` or `Console`.",
+          "A static method cannot use normal (non-static) fields of the class."
         ] },
-        { code: `public static class Config
+        { code: `public class Counter
 {
-    private static int _reads;
-    public static string Environment { get; } = "Production";
+    public static int Total = 0;    // shared by everyone
+    public int Mine = 0;            // each object has its own
 
-    public static string Read(string key)
+    public void Click()
     {
-        _reads++;              // shared by every caller
-        return "...";
+        Total++;
+        Mine++;
     }
-}`, lang: "csharp" },
-        { note: "A static field that can change is shared by every thread in the app. That is a common source of hard-to-find bugs. Keep static data read-only, or protect it with a lock.", kind: "warn" }
+}
+
+var a = new Counter();
+var b = new Counter();
+a.Click();
+b.Click();
+
+Console.WriteLine(Counter.Total);   // 2  (shared)
+Console.WriteLine(a.Mine);          // 1  (only a's clicks)`, lang: "csharp" },
+        { note: "💡 Say it like this: 'Static members belong to the class, not to an object, so there is one shared copy. I call them through the class name, like Math.Max.'", kind: "tip" }
       ]
     },
 
     {
       id: "delegate",
       q: "What is a delegate in C#?",
-      tldr: "A delegate is a variable that holds a method. It lets you pass a method around like a value, and call it later. It is type-safe: the method must match the delegate's signature.",
+      tldr: "A delegate is a variable that holds a method. You can pass it around and call the method later.",
       tags: ["delegates", "functional"],
       seeAlso: ["csharp-intermediate/delegates-and-events", "csharp-intermediate/func-and-action"],
       a: [
-        { p: "Think of a delegate as a **TV remote**: the remote does not know how the TV works, it just holds a button that calls something. You can point it at any method that has the right shape." },
+        { p: "Think of a delegate as a **TV remote button**. The button does not care how the TV works. It just calls whatever it is connected to." },
         { ul: [
-          "Declaring a delegate creates a **type** that can point to any method with the same parameters and return type.",
-          "It can hold **many methods**: `+=` adds one, `-=` removes one, and calling it runs all of them in order.",
-          "Delegates are the base of **events**, **callbacks** and **LINQ**.",
-          "You rarely write your own today. Use the built-in `Action<...>` (returns nothing) and `Func<..., TResult>` (returns a value)."
+          "A delegate can hold any method that has the **same parameters and return type**.",
+          "It can hold **more than one method**: `+=` adds, `-=` removes.",
+          "Delegates are the base of **events** and **lambdas**.",
+          "Today you mostly use the built-in ones: `Action` (returns nothing) and `Func` (returns a value)."
         ] },
-        { code: `public delegate int Transform(int x);
+        { code: `public delegate void Greet(string name);   // the "shape" of the method
 
-Transform square = x => x * x;
-Transform twice  = x => x * 2;
+static void SayHello(string name) => Console.WriteLine("Hello " + name);
+static void SayBye(string name)   => Console.WriteLine("Bye " + name);
 
-Transform chain = square;
-chain += twice;             // now holds two methods
-int result = chain(3);      // runs both, returns the LAST result: 6
+Greet greet = SayHello;
+greet += SayBye;          // now holds two methods
+greet("Ravi");            // Hello Ravi
+                          // Bye Ravi
 
-// The modern, everyday way
-Func<int, int> f = x => x * x;
-Action<string> log = Console.WriteLine;`, lang: "csharp" },
-        { note: "When a delegate holds many methods and returns a value, you only get the **last** method's result. That is why events use `Action` (no return value).", kind: "warn" }
+// Built-in delegates, used most of the time
+Action<string> print = msg => Console.WriteLine(msg);
+Func<int, int> square = x => x * x;
+Console.WriteLine(square(4));   // 16`, lang: "csharp" },
+        { note: "💡 Say it like this: 'A delegate is a type-safe reference to a method. It lets me pass a method as a value, and it is the foundation of events and lambdas.'", kind: "tip" }
       ]
     },
 
     {
       id: "exception-handling",
       q: "How does exception handling work in C#?",
-      tldr: "Put risky code in `try`, handle errors in `catch` (most specific type first), and put cleanup in `finally`, which always runs.",
+      tldr: "Put risky code in `try`, handle errors in `catch`, and put cleanup code in `finally`, which always runs.",
       tags: ["errors"],
       seeAlso: ["csharp-advanced/exception-best-practices"],
       a: [
         { ul: [
-          "Every exception comes from `System.Exception`. Catch the **most specific type first**. Putting `catch (Exception)` above a specific one will not compile.",
-          "`finally` runs whether there was an error or not. It is the place for cleanup (a `using` block does this for you).",
-          "`throw;` rethrows and **keeps the original stack trace**. `throw ex;` **loses it**, so avoid it.",
-          "**Exception filters** like `catch (SqlException ex) when (ex.Number == 1205)` let you catch only when a condition is true.",
-          "Only catch what you can actually handle. Let everything else go up to a global handler."
+          "`try`: the code that might fail.",
+          "`catch`: runs only if an error happens. Catch the **most specific** error type first.",
+          "`finally`: runs **always**, error or not. Good for cleanup.",
+          "Use `throw;` to pass the error up again without losing where it started."
         ] },
         { code: `try
 {
-    var text = File.ReadAllText(path);
-    Process(text);
+    int[] numbers = { 1, 2, 3 };
+    Console.WriteLine(numbers[5]);       // error: no item at index 5
 }
-catch (FileNotFoundException ex)
+catch (IndexOutOfRangeException ex)
 {
-    _logger.LogWarning(ex, "Missing file {Path}", path);
+    Console.WriteLine("Bad index: " + ex.Message);
 }
-catch (IOException ex) when (ex.HResult == -2147024864)   // filter
+catch (Exception ex)                     // any other error
 {
-    throw new InvalidOperationException("File is locked", ex);
+    Console.WriteLine("Something went wrong: " + ex.Message);
 }
 finally
 {
-    _stopwatch.Stop();     // always runs
-}`, lang: "csharp" }
+    Console.WriteLine("Done");           // always runs
+}`, lang: "csharp" },
+        { note: "💡 Say it like this: 'I wrap risky code in try, catch the specific exceptions I can handle, and use finally for cleanup that must always run.'", kind: "tip" }
       ]
     },
 
     {
       id: "properties",
       q: "What are properties in C# and how do they work?",
-      tldr: "A property looks like a field from outside, but inside it is a pair of get/set methods. So you get the easy syntax of a field plus control over reading and writing.",
+      tldr: "A property looks like a field from outside, but it has a `get` and a `set` inside. This lets you control how a value is read and changed.",
       tags: ["oop", "encapsulation"],
       a: [
         { ul: [
-          "**Auto-property**: `public string Name { get; set; }`. The compiler creates the hidden field for you.",
-          "**Full property**: write `get`/`set` yourself when you need validation or extra logic.",
-          "**Read-only**: `{ get; }` can only be set in the constructor. `{ get; init; }` (C# 9) can also be set with `new Person { ... }`.",
-          "**Different access**: `public string Name { get; private set; }` means everyone can read, only the class can write.",
-          "**Computed**: `public string Full => First + \" \" + Last;` has no stored value, it is worked out each time.",
-          "Because properties are really methods, they can be `virtual` and can be in interfaces. Fields cannot. That is why public APIs use properties, not public fields."
+          "**Auto-property**: `public string Name { get; set; }`. C# creates the hidden field for you.",
+          "**Full property**: write `get` and `set` yourself to add checks.",
+          "**Read-only**: `{ get; }` can only be set in the constructor.",
+          "**Private set**: `{ get; private set; }` means everyone can read, only the class can change it."
         ] },
         { code: `public class Person
 {
-    private string _email = "";
+    public string Name { get; set; }        // auto-property
 
-    public string Name { get; set; } = "";          // auto
-    public DateTime CreatedOn { get; init; }        // set only when creating
-    public string Display => $"{Name} <{_email}>";  // computed
-
-    public string Email                              // full property
+    private int age;
+    public int Age                          // full property with a check
     {
-        get => _email;
-        set => _email = value?.Trim().ToLowerInvariant()
-                        ?? throw new ArgumentNullException(nameof(value));
+        get { return age; }
+        set
+        {
+            if (value < 0) throw new ArgumentException("Age cannot be negative");
+            age = value;
+        }
     }
-}`, lang: "csharp" }
+}
+
+var p = new Person();
+p.Name = "Meena";
+p.Age = 30;      // OK
+p.Age = -5;      // throws an exception`, lang: "csharp" },
+        { note: "💡 Say it like this: 'A property is a field with get and set methods behind it. It looks simple from outside but lets me add validation or make it read-only.'", kind: "tip" }
       ]
     },
 
     {
       id: "readonly-vs-const",
       q: "What is the difference between readonly and const in C#?",
-      tldr: "`const` is fixed when you build and can never change. `readonly` is set when the app runs (at declaration or in the constructor) and cannot change after that.",
+      tldr: "`const` is fixed when you write the code and never changes. `readonly` is set once when the object is created (in the constructor) and cannot change after that.",
       tags: ["fundamentals", "immutability"],
       seeAlso: ["csharp-intermediate/const-vs-readonly"],
       a: [
         { table: { head: ["", "`const`", "`readonly`"] , rows: [
-          ["Value decided", "When you build", "When the app runs"],
-          ["Where you can set it", "Only where you declare it", "Where you declare it, or in the constructor"],
-          ["Static?", "Always (automatically)", "Per object, or `static readonly`"],
-          ["Allowed types", "Numbers, `string`, `enum`, `null`", "Any type"],
-          ["Different value per object?", "No", "Yes"]
+          ["Value known", "When you build", "When the app runs"],
+          ["Where you set it", "Only where you declare it", "Where you declare it, or in the constructor"],
+          ["Can each object have a different value?", "No", "Yes"],
+          ["Allowed types", "Numbers, `string`, `bool`, `enum`", "Any type"]
         ] } },
         { code: `public class Circle
 {
-    public const double Pi = 3.14159;          // fixed forever
-    public static readonly DateTime Started = DateTime.UtcNow;   // set at runtime
-    public readonly int Radius;                 // each object has its own
+    public const double Pi = 3.14159;    // same forever, for everyone
+    public readonly int Radius;          // set once per object
 
-    public Circle(int radius) => Radius = radius;   // allowed for readonly
-}`, lang: "csharp" },
-        { note: "A `const` value is **copied into** every project that uses it. If library A changes a `const` and only A is redeployed, project B still has the old value until it is rebuilt. `static readonly` does not have this problem, so use it for anything that might change.", kind: "warn" }
+    public Circle(int radius)
+    {
+        Radius = radius;                 // allowed here
+    }
+}
+
+var small = new Circle(2);
+var big = new Circle(10);
+// small.Radius = 5;   // error: readonly cannot be changed later`, lang: "csharp" },
+        { note: "💡 Say it like this: 'const is a compile-time constant, the same everywhere. readonly is set at runtime, once, usually in the constructor, so each object can have its own value.'", kind: "tip" }
       ]
     },
 
     {
       id: "polymorphism",
       q: "Explain the concept of polymorphism in C#.",
-      tldr: "Polymorphism means \"many forms\": the same method call does different things depending on the real object behind it.",
+      tldr: "Polymorphism means \"many forms\": the same method call does different things depending on the actual object.",
       tags: ["oop"],
       a: [
-        { p: "Example: you call `shape.Area()` on a list of shapes. A circle works out a circle's area, a square works out a square's area. Your code does not need to know which one it has." },
+        { p: "You press **\"play\"** on a music app, a video app and a game. Same button, different result. That is polymorphism." },
         { ul: [
-          "**Compile-time** polymorphism: method overloading and operator overloading. The compiler picks the method.",
-          "**Runtime** polymorphism: `virtual`/`override` and interfaces. The real object type decides at runtime.",
-          "It lets you write code against `Shape` or `IRepository` without caring about the exact class.",
-          "Watch out for `new` on a method: it **hides** the parent method instead of overriding it. Then the variable's type decides, not the object. Usually a bug."
+          "**Compile-time** polymorphism: method overloading. The compiler picks the method.",
+          "**Runtime** polymorphism: `virtual` and `override`. The real object decides when the app runs.",
+          "It lets you write one piece of code that works with many types."
         ] },
-        { code: `public class Shape        { public virtual double Area() => 0; }
-public class Circle : Shape { public override double Area() => Math.PI * 4; }
-public class Square : Shape { public override double Area() => 16; }
+        { code: `public class Shape
+{
+    public virtual void Draw() => Console.WriteLine("Drawing a shape");
+}
 
-var shapes = new List<Shape> { new Circle(), new Square() };
-foreach (var s in shapes)
-    Console.WriteLine(s.Area());   // each one runs its own version`, lang: "csharp" },
-        { code: `public class Base    { public virtual void Go() => Console.WriteLine("Base"); }
-public class Hides : Base { public new void Go() => Console.WriteLine("Hides"); }
+public class Circle : Shape
+{
+    public override void Draw() => Console.WriteLine("Drawing a circle");
+}
 
-Base b = new Hides();
-b.Go();   // "Base"  <-- hiding, not overriding`, lang: "csharp", caption: "The new keyword hides instead of overriding" }
+public class Square : Shape
+{
+    public override void Draw() => Console.WriteLine("Drawing a square");
+}
+
+List<Shape> shapes = new() { new Circle(), new Square() };
+foreach (Shape s in shapes)
+    s.Draw();    // Drawing a circle
+                 // Drawing a square`, lang: "csharp" },
+        { note: "💡 Say it like this: 'Polymorphism lets one method call behave differently based on the object. Overloading is compile-time; virtual and override is runtime.'", kind: "tip" }
       ]
     },
 
     {
       id: "collections",
       q: "What is a collection in C#? Give examples.",
-      tldr: "A collection is a class that holds a group of items, like an array but smarter: it can grow, search and sort. Most live in System.Collections.Generic.",
+      tldr: "A collection is a class that holds a group of items, like a smarter array: it can grow, shrink and search. The common ones are List, Dictionary, HashSet, Queue and Stack.",
       tags: ["collections"],
       a: [
-        { table: { head: ["Collection", "Use it for", "Speed of finding an item"], rows: [
-          ["`List<T>`", "A normal list that can grow. Your default choice", "Slow by value, fast by index"],
-          ["`Dictionary<K,V>`", "Find a value by a key", "Very fast"],
-          ["`HashSet<T>`", "Only unique items", "Very fast"],
-          ["`Queue<T>`", "First in, first out (like a line at a shop)", "Fast add/remove"],
-          ["`Stack<T>`", "Last in, first out (like a stack of plates)", "Fast push/pop"],
-          ["`SortedDictionary<K,V>` / `SortedList<K,V>`", "Keys kept in sorted order", "Fast (log n)"],
-          ["`LinkedList<T>`", "Lots of adding/removing in the middle", "Slow to find"],
-          ["`ConcurrentDictionary<K,V>`", "Dictionary used by many threads at once", "Very fast"]
+        { table: { head: ["Collection", "What it is good for"], rows: [
+          ["`List<T>`", "A list that can grow. Your default choice."],
+          ["`Dictionary<TKey, TValue>`", "Find a value quickly by a key, like a phone book."],
+          ["`HashSet<T>`", "Keeps only unique items."],
+          ["`Queue<T>`", "First in, first out, like a line at a ticket counter."],
+          ["`Stack<T>`", "Last in, first out, like a pile of plates."]
         ] } },
-        { code: `var names  = new List<string> { "Ann", "Bob" };
-var ages   = new Dictionary<string, int> { ["Ann"] = 30 };
-var unique = new HashSet<int> { 1, 2, 2 };     // Count == 2
+        { code: `var names = new List<string> { "Ann", "Bob" };
+names.Add("Cid");                          // grows automatically
 
-if (ages.TryGetValue("Ann", out var age)) { /* no exception if the key is missing */ }`, lang: "csharp" },
-        { ul: [
-          "Use the **generic** ones (`List<T>`, `Dictionary<K,V>`). The old `ArrayList` and `Hashtable` are not type-safe and are slower.",
-          "From your methods, return the simplest type that works: `IEnumerable<T>` if the caller only loops, `IReadOnlyList<T>` if they need index access."
-        ] }
+var phoneBook = new Dictionary<string, string>();
+phoneBook["Ann"] = "98765";
+Console.WriteLine(phoneBook["Ann"]);       // 98765
+
+var unique = new HashSet<int> { 1, 2, 2, 3 };
+Console.WriteLine(unique.Count);           // 3  (duplicate 2 ignored)
+
+var line = new Queue<string>();
+line.Enqueue("first");
+line.Enqueue("second");
+Console.WriteLine(line.Dequeue());         // first`, lang: "csharp" },
+        { note: "💡 Say it like this: 'Collections hold groups of objects. I use List for ordered items, Dictionary for key lookups, HashSet for unique items, and Queue or Stack for FIFO or LIFO.'", kind: "tip" }
       ]
     },
 
     {
       id: "linq-intro",
       q: "What is LINQ and why is it useful?",
-      tldr: "LINQ lets you filter, sort and shape data with normal C# code, and the same style works for lists, databases and XML.",
+      tldr: "LINQ lets you filter, sort and pick data with simple C# code, instead of writing loops. The same style works for lists, databases and XML.",
       tags: ["linq"],
       seeAlso: ["linq/what-is-linq", "linq/ienumerable-vs-iqueryable"],
       a: [
         { ul: [
-          "One way to query many sources: **lists** (LINQ to Objects), **databases** (LINQ to Entities with EF) and **XML**.",
-          "**Errors are caught when you build**, and IntelliSense helps you. A SQL string only fails when the app runs.",
-          "The methods (`Where`, `Select`, `OrderBy`, `GroupBy`, `Join`, `Any`, `First`, `Sum`) are extension methods on `IEnumerable<T>` / `IQueryable<T>`.",
-          "Two styles: **query syntax** (looks like SQL) and **method syntax** (chained methods). Both do exactly the same thing.",
-          "Most queries are **deferred**: they only run when you loop over them or call `ToList()`."
+          "Less code: one line instead of a loop with `if` statements.",
+          "Errors are caught when you build, not when the app runs.",
+          "Common methods: `Where` (filter), `Select` (pick), `OrderBy` (sort), `First`, `Count`, `Sum`.",
+          "Two styles: **method syntax** (chained methods) and **query syntax** (looks like SQL). Both give the same result."
         ] },
-        { code: `var orders = new List<Order>();
+        { code: `int[] numbers = { 5, 12, 8, 20, 3 };
 
-// method syntax
-var recent = orders.Where(o => o.Total > 100)
-                   .OrderByDescending(o => o.CreatedOn)
-                   .Select(o => new { o.Id, o.Total })
-                   .ToList();
+// Without LINQ
+var big1 = new List<int>();
+foreach (var n in numbers)
+    if (n > 6) big1.Add(n);
 
-// query syntax: same result
-var recent2 = (from o in orders
-               where o.Total > 100
-               orderby o.CreatedOn descending
-               select new { o.Id, o.Total }).ToList();`, lang: "csharp" }
+// With LINQ: method syntax
+var big2 = numbers.Where(n => n > 6).OrderBy(n => n).ToList();
+// 8, 12, 20
+
+// With LINQ: query syntax (same result)
+var big3 = (from n in numbers
+            where n > 6
+            orderby n
+            select n).ToList();`, lang: "csharp" },
+        { note: "💡 Say it like this: 'LINQ is a built-in query language in C#. It lets me filter, sort and transform any collection with short, readable, type-checked code.'", kind: "tip" }
       ]
     },
 
     {
       id: "sealed-basic",
       q: "Explain the purpose of the sealed keyword.",
-      tldr: "`sealed` stops inheritance. On a class, no one can inherit from it. On an overridden method, no child class can override it again.",
+      tldr: "`sealed` stops inheritance. A sealed class cannot be used as a parent class.",
       tags: ["oop"],
       seeAlso: ["csharp-intermediate/sealed-keyword"],
       a: [
         { ul: [
-          "`sealed class`: no class can inherit from it.",
-          "`sealed override`: child classes further down cannot override this method again.",
-          "Why seal: protect important rules in the class, stop misuse of security-sensitive code, or simply say \"this was not built to be extended\".",
-          "Small bonus: .NET can call methods on sealed classes a bit faster.",
-          "`string` is the most famous sealed class."
+          "`sealed class`: no other class can inherit from it.",
+          "`sealed override`: child classes further down cannot override that method again.",
+          "Use it when a class was not designed to be extended, or to protect important logic.",
+          "`string` is a well-known sealed class."
         ] },
-        { code: `public sealed class AuditLog { }          // no one can inherit
+        { code: `public sealed class Payment
+{
+    public void Process() { }
+}
 
-public class Base { public virtual void Run() { } }
-public class Mid : Base { public sealed override void Run() { } }
-// public class Leaf : Mid { public override void Run() { } }  <-- error`, lang: "csharp" }
+// public class FakePayment : Payment { }   // error: Payment is sealed`, lang: "csharp" },
+        { note: "💡 Say it like this: 'sealed stops a class from being inherited, or stops a method from being overridden again. I use it when a class is not meant to be extended.'", kind: "tip" }
       ]
     },
 
     {
       id: "out-keyword",
       q: "What is the out keyword used for in C#?",
-      tldr: "`out` lets a method send a value back through a parameter. The caller does not need to set it first, but the method must set it before it returns.",
+      tldr: "`out` lets a method send back an extra value through a parameter. The method must set it before it returns.",
       tags: ["parameters"],
       a: [
         { ul: [
-          "The caller does not need to give it a value. The **method must set it** before returning.",
-          "It lets a method return **more than one value**. The classic example is `int.TryParse`.",
-          "Since C# 7 you can declare it inline: `int.TryParse(s, out int n)`.",
-          "`out _` means \"I do not care about this value\"."
+          "The caller does **not** need to give it a value first.",
+          "The method **must** set it before returning.",
+          "It is useful when a method needs to return **more than one value**.",
+          "The most famous example is `int.TryParse`."
         ] },
-        { table: { head: ["", "`ref`", "`out`", "`in`"], rows: [
-          ["Caller must set a value first", "Yes", "No", "Yes"],
-          ["Method must set a value", "No", "Yes", "No, it is read-only"],
-          ["Direction", "In and out", "Out only", "In only (passed by reference, no copy)"]
-        ] } },
-        { code: `if (int.TryParse(input, out int value))
-    Console.WriteLine(value * 2);
+        { code: `string input = "123";
+
+if (int.TryParse(input, out int number))
+    Console.WriteLine(number + 1);    // 124
 else
     Console.WriteLine("Not a number");
 
-dictionary.TryGetValue(key, out _);   // ignore the value`, lang: "csharp" },
-        { note: "You cannot use `out` or `ref` parameters in `async` methods. Return a tuple instead.", kind: "warn" }
+// Your own method with out
+static void Divide(int a, int b, out int result, out int remainder)
+{
+    result = a / b;
+    remainder = a % b;
+}
+
+Divide(10, 3, out int r, out int rem);   // r = 3, rem = 1`, lang: "csharp" },
+        { table: { head: ["", "`ref`", "`out`"], rows: [
+          ["Caller must set a value first", "Yes", "No"],
+          ["Method must set a value", "No", "Yes"]
+        ] } },
+        { note: "💡 Say it like this: 'out passes a variable by reference so the method can return an extra value through it. The method must assign it, like int.TryParse does.'", kind: "tip" }
       ]
     },
 
     {
       id: "garbage-collection",
       q: "How does garbage collection work in C#?",
-      tldr: "The garbage collector (GC) automatically frees memory for objects your code can no longer reach. It groups objects by age (Gen 0, 1, 2) so it can clean new objects quickly.",
+      tldr: "The garbage collector (GC) automatically frees the memory of objects your code can no longer reach. You do not have to delete objects yourself.",
       tags: ["memory", "gc"],
       seeAlso: ["csharp-advanced/memory-management"],
       a: [
-        { p: "Simple idea: the GC starts from things your code is using right now (**roots**: static fields, local variables, etc.) and follows every reference. Anything it **cannot reach** is garbage and gets freed." },
+        { p: "Think of a **cleaner in an office**. Every so often, they check which items are still in use. Anything nobody is using goes in the bin." },
         { ul: [
-          "**Mark** the objects still in use, **sweep** away the rest, then **compact** (move objects together) so new memory is easy to hand out.",
-          "**Generations**: new objects start in **Gen 0**. If they survive a cleanup they move to **Gen 1**, then **Gen 2**. Most objects die young, so Gen 0 cleanups are frequent and cheap. Gen 2 cleanups are rare and expensive.",
-          "**Large Object Heap (LOH)**: objects over 85,000 bytes go here. It is cleaned with Gen 2 and not compacted by default.",
-          "**Finalizers** (`~MyClass`) run at an unknown time and slow things down. Use `IDisposable` for cleanup instead."
+          "When no variable points to an object anymore, it becomes **garbage**.",
+          "The GC runs automatically when memory is needed. You do not decide when.",
+          "Objects are grouped into **generations** (0, 1, 2). New objects are checked often, old ones rarely, which keeps it fast.",
+          "The GC frees only **memory**. Files and database connections must be closed by you, using `Dispose()` or `using`."
         ] },
-        { note: "Key point to say: the GC only cleans **memory**. Files, database connections and sockets are not memory. They need `IDisposable` and a `using` block.", kind: "tip" }
+        { code: `void MakeReport()
+{
+    var report = new StringBuilder();   // object created
+    report.Append("Sales: 100");
+}   // method ends: nothing points to "report" now, so the GC can free it later`, lang: "csharp" },
+        { note: "💡 Say it like this: 'The GC automatically frees memory for objects that are no longer referenced. It uses generations to stay fast. It does not close files or connections, so I use IDisposable for those.'", kind: "tip" }
       ]
     },
 
     {
       id: "string-vs-string-alias",
       q: "What is the difference between String and string in C#?",
-      tldr: "No difference. `string` is just the C# nickname for `System.String`. Both compile to exactly the same thing.",
+      tldr: "There is no difference. `string` is just the C# short name for `System.String`.",
       tags: ["strings", "fundamentals"],
       a: [
-        { p: "`string` is a **keyword alias**, the same way `int` means `System.Int32` and `bool` means `System.Boolean`. The only small difference: `string` works without `using System;`, while `String` needs it." },
+        { p: "It is the same as `int` being the short name for `System.Int32`. Both compile to exactly the same thing. Most teams write `string` for everything." },
         { code: `string a = "hello";
 String b = "hello";
-System.String c = "hello";
-// all three are System.String
+Console.WriteLine(a == b);                 // True: same type, same text
 
-// Common style: lowercase for variables, and for static methods too
-string name = string.Empty;
-bool ok = string.IsNullOrWhiteSpace(name);`, lang: "csharp" },
-        { note: "Common follow-up: strings are **immutable** (cannot change). Every change creates a new string. That is why `StringBuilder` is used when you join strings inside a loop.", kind: "tip" }
+bool empty = string.IsNullOrEmpty(a);      // False`, lang: "csharp" },
+        { note: "A common follow-up: strings **cannot be changed** (they are immutable). Every change creates a new string, so use `StringBuilder` when you join many strings in a loop.", kind: "tip" },
+        { note: "💡 Say it like this: 'There is no difference. string is the C# alias for System.String, just like int is an alias for System.Int32.'", kind: "tip" }
       ]
     },
 
     {
       id: "indexers",
       q: "What are indexers in C#?",
-      tldr: "An indexer lets you use square brackets on your own class, like `obj[0]` or `obj[\"key\"]`, just like an array or dictionary.",
+      tldr: "An indexer lets you use square brackets on your own class, like `obj[0]`, the same way you use an array.",
       tags: ["oop"],
       a: [
         { ul: [
-          "Written as `public T this[TIndex index] { get; set; }`. It is a property named `this`.",
-          "The index can be **any type**, not only `int`. You can have more than one indexer with different index types.",
-          "You can use more than one parameter: `this[int row, int col]`.",
-          "This is exactly how `list[0]` and `dictionary[key]` work."
+          "You write it like a property, but its name is `this` and it takes a parameter.",
+          "The index can be any type: `int`, `string` and so on.",
+          "This is how `list[0]` and `dictionary[\"key\"]` work."
         ] },
-        { code: `public class Settings
+        { code: `public class Classroom
 {
-    private readonly Dictionary<string, string> _values = new();
+    private string[] students = { "Ann", "Bob", "Cid" };
 
-    public string this[string key]
+    public string this[int index]          // the indexer
     {
-        get => _values.TryGetValue(key, out var v) ? v : "";
-        set => _values[key] = value;
+        get { return students[index]; }
+        set { students[index] = value; }
     }
 }
 
-var s = new Settings();
-s["theme"] = "dark";
-Console.WriteLine(s["theme"]);`, lang: "csharp" }
+var room = new Classroom();
+Console.WriteLine(room[1]);   // Bob
+room[1] = "Ben";
+Console.WriteLine(room[1]);   // Ben`, lang: "csharp" },
+        { note: "💡 Say it like this: 'An indexer lets objects of my class be accessed with square brackets, like an array. It is declared with this and a parameter.'", kind: "tip" }
       ]
     },
 
     {
       id: "async-await",
       q: "Explain the purpose of the async and await keywords.",
-      tldr: "They let you write code that waits for slow work (web calls, database, files) without blocking the thread. `await` frees the thread while waiting and continues when the work is done.",
+      tldr: "They let your program wait for slow work (web calls, files, database) without freezing. While waiting, the thread is free to do other things.",
       tags: ["async"],
       seeAlso: ["csharp-intermediate/async-await-purpose", "csharp-intermediate/task-vs-thread"],
       a: [
-        { p: "Think of ordering food at a counter. **Blocking** is standing at the counter doing nothing until the food is ready. **Await** is taking a token, sitting down, and coming back when your number is called. Meanwhile the counter can serve other people." },
+        { p: "Ordering food: **without await** you stand at the counter doing nothing until it is ready. **With await** you take a token, sit down, and come back when your number is called." },
         { ul: [
-          "`async` marks a method that uses `await`. The compiler turns it into a **state machine** behind the scenes.",
-          "`await` on unfinished work **gives the thread back** so it can do other things. When the work finishes, the method continues. It does **not** create a new thread.",
-          "Return `Task` (no result) or `Task<T>` (with a result). `async void` is only for event handlers, because its errors cannot be caught.",
-          "The big win is **scalability**: a web server can handle many more requests because threads are not stuck waiting."
+          "Add `async` to a method that uses `await`.",
+          "`await` pauses the method until the work is done, but **does not block** the thread.",
+          "An async method returns `Task` (no result) or `Task<T>` (with a result).",
+          "Name async methods with `Async` at the end, like `GetDataAsync`."
         ] },
-        { code: `public async Task<string> GetUserNameAsync(int id)
+        { code: `public async Task<string> DownloadPageAsync(string url)
 {
-    using var http = new HttpClient();
-    var json = await http.GetStringAsync($"/api/users/{id}");   // thread is freed here
-    var user = JsonSerializer.Deserialize<User>(json);
-    return user.Name;                                            // continues here
-}`, lang: "csharp" },
-        { note: "Using `.Result` or `.Wait()` instead of `await` can **deadlock** in older ASP.NET and in WinForms/WPF apps. Rule: use async all the way up.", kind: "warn" }
+    using var client = new HttpClient();
+    string html = await client.GetStringAsync(url);   // waits here, no freezing
+    return html;
+}
+
+// Calling it
+string page = await DownloadPageAsync("https://example.com");
+Console.WriteLine(page.Length);`, lang: "csharp" },
+        { note: "Avoid `.Result` or `.Wait()` on a task. They block the thread and can freeze the app. Use `await` all the way up.", kind: "warn" },
+        { note: "💡 Say it like this: 'async and await let me wait for slow I/O without blocking the thread, so a UI stays responsive and a server can handle more requests.'", kind: "tip" }
       ]
     },
 
     {
       id: "null-coalescing",
       q: "What is a null coalescing operator (??) in C#?",
-      tldr: "`a ?? b` means \"use a, but if it is null, use b\". It is a short way to give a default value.",
+      tldr: "`a ?? b` means \"use a, but if a is null, use b\". It is a short way to give a default value.",
       tags: ["null-safety", "operators"],
       a: [
         { ul: [
-          "`a ?? b` gives `a` if it is not null, otherwise `b`. `b` is only evaluated if needed.",
-          "`??=` (C# 8) means \"assign only if it is currently null\".",
-          "Works with nullable value types (`int?`) and reference types. You can chain it: `a ?? b ?? c`.",
-          "Handy for throwing an error on a null argument in one line."
+          "`a ?? b` returns `a` if it is not null, otherwise `b`.",
+          "`a ??= b` sets `a` to `b` only if `a` is null (C# 8+).",
+          "You can chain it: `a ?? b ?? c`."
         ] },
-        { code: `string name = input ?? "Anonymous";
+        { code: `string name = null;
+string display = name ?? "Guest";
+Console.WriteLine(display);      // Guest
 
-int? maybe = null;
-int value = maybe ?? 0;              // 0
+int? score = null;
+int finalScore = score ?? 0;     // 0
 
-_cache ??= BuildCache();             // only build if _cache is null
-
-public Service(ILogger logger)
-    => _logger = logger ?? throw new ArgumentNullException(nameof(logger));`, lang: "csharp" }
+List<string> items = null;
+items ??= new List<string>();    // create only if null`, lang: "csharp" },
+        { note: "💡 Say it like this: 'The ?? operator returns the left value if it is not null, otherwise the right value. It is a short way to provide a default.'", kind: "tip" }
       ]
     },
 
     {
       id: "null-conditional",
       q: "What is null conditional operator (?. and ?[]) in C#?",
-      tldr: "`?.` and `?[]` mean \"only continue if this is not null\". If it is null, you get null back instead of a NullReferenceException.",
+      tldr: "`?.` means \"only continue if this is not null\". If it is null, you get null back instead of a crash.",
       tags: ["null-safety", "operators"],
       a: [
         { ul: [
-          "`a?.B` returns `null` if `a` is null, otherwise returns `a.B`. `a?[0]` does the same for indexes.",
-          "The **whole chain stops** at the first null, so the rest is skipped safely.",
-          "The result can be null, so `int` becomes `int?`. You often add `??` to give a default.",
-          "`?.Invoke(...)` is the standard safe way to raise an event.",
-          "Do not use it everywhere to hide nulls. Sometimes a null is a real bug you want to see."
+          "`a?.Name` gives `null` if `a` is null, otherwise `a.Name`.",
+          "`a?[0]` does the same for indexes.",
+          "If any part of a chain is null, the whole result is null. No `NullReferenceException`.",
+          "Often used with `??` to give a default."
         ] },
-        { code: `int? len = customer?.Address?.City?.Length;   // null if any part is null
-int  safe = customer?.Orders?.Count ?? 0;     // 0 if null
+        { code: `Customer customer = null;
 
-var first = list?[0];
+// Without ?. this line would crash
+string city = customer?.Address?.City;
+Console.WriteLine(city ?? "No city");   // No city
 
-PropertyChanged?.Invoke(this, args);          // raise event only if someone is listening`, lang: "csharp" }
+int count = customer?.Orders?.Count ?? 0;   // 0
+
+string[] names = null;
+string first = names?[0];                   // null, no crash`, lang: "csharp" },
+        { note: "💡 Say it like this: 'The ?. operator safely accesses a member only if the object is not null, otherwise it returns null instead of throwing NullReferenceException.'", kind: "tip" }
       ]
     },
 
     {
       id: "custom-exception",
       q: "How do you create a custom exception in C#?",
-      tldr: "Make a class that inherits from `Exception`, end its name with \"Exception\", and add the three standard constructors (the one with an inner exception is the important one).",
+      tldr: "Create a class that inherits from `Exception`, end its name with \"Exception\", and pass the message to the base class.",
       tags: ["errors"],
       a: [
         { ol: [
-          "Inherit from `System.Exception` (not `ApplicationException`, that is old advice).",
-          "Name it `SomethingException`.",
-          "Add three constructors: empty, with a message, and with a message plus inner exception.",
-          "Add extra properties if the caller needs more details (like an amount or an ID)."
+          "Inherit from `Exception`.",
+          "End the name with `Exception`, like `InsufficientBalanceException`.",
+          "Add constructors that pass the message (and the inner exception) to `base`."
         ] },
-        { code: `public class InsufficientFundsException : Exception
+        { code: `public class InsufficientBalanceException : Exception
 {
-    public InsufficientFundsException() { }
+    public InsufficientBalanceException() { }
 
-    public InsufficientFundsException(string message)
+    public InsufficientBalanceException(string message)
         : base(message) { }
 
-    public InsufficientFundsException(string message, Exception inner)
+    public InsufficientBalanceException(string message, Exception inner)
         : base(message, inner) { }
-
-    public decimal Shortfall { get; init; }
 }
 
-throw new InsufficientFundsException($"Short by {shortfall:C}")
+// Throwing it
+if (amount > balance)
+    throw new InsufficientBalanceException("Not enough money in the account");
+
+// Catching it
+try { Withdraw(500); }
+catch (InsufficientBalanceException ex)
 {
-    Shortfall = shortfall
-};`, lang: "csharp" },
-        { note: "Only make a custom exception if someone will actually catch it separately. Otherwise a built-in one like `InvalidOperationException` or `ArgumentException` is better.", kind: "tip" }
+    Console.WriteLine(ex.Message);
+}`, lang: "csharp" },
+        { note: "Only create your own exception if someone will catch it separately. Otherwise use a built-in one like `ArgumentException` or `InvalidOperationException`.", kind: "tip" },
+        { note: "💡 Say it like this: 'I inherit from Exception, name it with an Exception suffix, and add the standard constructors, including one that takes an inner exception.'", kind: "tip" }
       ]
     },
 
     {
       id: "extension-methods",
       q: "What are extension methods in C#?",
-      tldr: "Extension methods let you add new methods to an existing type without changing it. You write a static method with `this` on the first parameter, and then call it like a normal method.",
+      tldr: "Extension methods let you add new methods to an existing type, like `string`, without changing that type.",
       tags: ["functional"],
       seeAlso: ["csharp-intermediate/extension-methods"],
       a: [
         { ul: [
-          "Rules: put it in a **static class**, make the method **static**, and put **`this`** before the first parameter.",
-          "Useful for types you cannot change: `string`, sealed classes, interfaces, classes from a library.",
-          "It is just a nice way to write a static call. The compiler turns `x.Truncate(6)` into `StringExtensions.Truncate(x, 6)`. It cannot see private members.",
-          "All of LINQ (`Where`, `Select`...) is built with extension methods on `IEnumerable<T>`.",
-          "If the type already has a normal method with the same name, the **normal method wins**."
+          "Write a **static method** inside a **static class**.",
+          "Put **`this`** before the first parameter. That is the type you are extending.",
+          "Then call it like a normal method on that type.",
+          "All LINQ methods (`Where`, `Select`...) are extension methods."
         ] },
         { code: `public static class StringExtensions
 {
-    public static bool IsNullOrEmpty(this string value)
-        => string.IsNullOrEmpty(value);
-
-    public static string Truncate(this string value, int max)
-        => value.Length <= max ? value : value.Substring(0, max) + "...";
+    public static int WordCount(this string text)
+    {
+        return text.Split(' ').Length;
+    }
 }
 
-"a long sentence".Truncate(6);   // "a long..."`, lang: "csharp" },
-        { note: "You need a `using` for the namespace where the extension class lives. If you forget it, the method simply does not show up.", kind: "warn" }
+string line = "C# is fun";
+Console.WriteLine(line.WordCount());   // 3  (looks like a built-in method)`, lang: "csharp" },
+        { note: "💡 Say it like this: 'An extension method is a static method with this on the first parameter. It lets me add methods to a type I cannot change, and call them like normal methods.'", kind: "tip" }
       ]
     },
 
     {
       id: "lambda-expression",
       q: "What is a lambda expression in C#?",
-      tldr: "A lambda is a short, nameless function written with `=>`, like `x => x * 2`. You usually pass it to a method or store it in a Func or Action.",
+      tldr: "A lambda is a short method with no name, written with `=>`. For example `x => x * 2` takes x and returns x times 2.",
       tags: ["functional", "delegates"],
       a: [
-        { p: "Read `x => x * 2` as **\"x goes to x times 2\"**. Left side: the input. Right side: what to do with it." },
+        { p: "Read `x => x * 2` as **\"x goes to x times 2\"**. Left side: the input. Right side: the result." },
         { ul: [
-          "**Expression lambda**: `x => x * 2`. One expression, its value is returned.",
-          "**Statement lambda**: `x => { ...; return y; }` when you need more lines.",
-          "Types are usually figured out by the compiler.",
-          "A lambda can **use variables from outside** it. This is called a **closure**. The variable stays alive as long as the lambda does.",
-          "Stored in `Func`/`Action` it becomes normal code. Stored in `Expression<Func<...>>` it becomes a **data structure** that EF can read and turn into SQL."
+          "Used a lot with LINQ: `Where(x => x > 5)`.",
+          "Stored in `Func` (returns a value) or `Action` (returns nothing).",
+          "Use curly braces when you need more than one line.",
+          "A lambda can use variables from outside it."
         ] },
         { code: `Func<int, int> square = x => x * x;
-Action<string> log = msg => Console.WriteLine(msg);
+Console.WriteLine(square(5));            // 25
+
 Func<int, int, int> add = (a, b) => a + b;
+Console.WriteLine(add(2, 3));            // 5
 
-var adults = people.Where(p => p.Age >= 18)
-                   .Select(p => p.Name);
+Action<string> greet = name =>
+{
+    string msg = "Hello " + name;
+    Console.WriteLine(msg);
+};
+greet("Ravi");                           // Hello Ravi
 
-int factor = 3;
-Func<int, int> scale = x => x * factor;   // uses factor from outside (closure)`, lang: "csharp" }
+int[] nums = { 1, 2, 3, 4, 5 };
+var even = nums.Where(n => n % 2 == 0);  // 2, 4`, lang: "csharp" },
+        { note: "💡 Say it like this: 'A lambda is an anonymous function written with the => arrow. I use it mostly with LINQ and to pass small pieces of logic as Func or Action.'", kind: "tip" }
       ]
     },
 
     {
       id: "constructor-execution-order",
       q: "What is constructor order of execution of static and non-static?",
-      tldr: "Static parts run first and only once. Then, for each new object: fields are set up from child to parent, and constructor bodies run from parent to child.",
+      tldr: "The static constructor runs first, only once. Then, for each new object, the parent constructor runs before the child constructor.",
       tags: ["oop", "initialisation"],
       a: [
-        { p: "For one class: **static fields, then the static constructor** (only once, on first use). Then for every `new`: **instance fields, then the constructor body**." },
-        { p: "With a parent and child class, `new Derived()` runs in this order:" },
         { ol: [
-          "Static fields and static constructor run once per class, the first time each class is used.",
-          "**Child** field initialisers.",
-          "**Parent** field initialisers.",
-          "**Parent** constructor body.",
-          "**Child** constructor body."
+          "**Static constructor**: runs once, the first time the class is used.",
+          "**Instance constructor**: runs every time you call `new`.",
+          "With inheritance: the **parent** constructor runs **before** the **child** constructor. A child needs its parent to be ready first."
         ] },
-        { p: "Easy way to remember: **fields go child to parent, constructors go parent to child**. The parent must be fully built before the child's constructor body runs." },
-        { code: `public class Base
+        { code: `public class Parent
 {
-    private string _b = Log("Base field");
-    public Base() => Log("Base ctor");
-    protected static string Log(string s) { Console.WriteLine(s); return s; }
+    static Parent() => Console.WriteLine("Parent static");
+    public Parent()  => Console.WriteLine("Parent constructor");
 }
 
-public class Derived : Base
+public class Child : Parent
 {
-    private string _d = Log("Derived field");
-    public Derived() => Log("Derived ctor");
+    static Child() => Console.WriteLine("Child static");
+    public Child()  => Console.WriteLine("Child constructor");
 }
 
-// new Derived() prints:
-// Derived field
-// Base field
-// Base ctor
-// Derived ctor`, lang: "csharp" },
-        { note: "This is why calling a `virtual` method inside a constructor is risky: the child's override runs **before** the child's constructor body, so its fields may not be set yet.", kind: "warn" }
+new Child();
+// Child static
+// Parent static
+// Parent constructor
+// Child constructor
+
+new Child();
+// Parent constructor     (static ones do not run again)
+// Child constructor`, lang: "csharp" },
+        { p: "Why does Child's static constructor run before Parent's? Because `new Child()` touches the Child class first. Its static constructor runs, then the Child constructor calls the Parent constructor, which touches Parent for the first time." },
+        { note: "💡 Say it like this: 'Static constructors run once, before first use. For instances, the base class constructor always runs before the derived class constructor.'", kind: "tip" }
       ]
     }
 
